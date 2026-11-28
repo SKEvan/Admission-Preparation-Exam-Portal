@@ -1,0 +1,14 @@
+Physics Mock
+1. What is the SI unit of force?
+(A) Joule
+(B) Newton
+(C) Watt
+(D) Pascal
+Answer: B
+Explanation: F = ma, kg m s^-2 = N
+2) Speed of light?
+a. 3x10^8 m/s
+b. 3x10^5 m/s
+c. 1.5x10^8 m/s
+d. 9.8 m/s
+উত্তরমালা: ২-ক
