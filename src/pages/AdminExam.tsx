@@ -110,8 +110,11 @@ export default function AdminExam() {
       ? supabase.from('exam_assignments').insert({ exam_id: examId, student_id: sid })
       : supabase.from('exam_assignments').delete().eq('exam_id', examId).eq('student_id', sid);
     const { error } = await q;
-    if (error) setErr(error.message);
-    const n = new Set(assigned); if (on) n.add(sid); else n.delete(sid); setAssigned(n);
+    if (error) { setErr(`Could not ${on ? 'assign' : 'unassign'}: ${error.message}`); return; }
+    setErr('');
+    const { data } = await supabase.from('exam_assignments').select('student_id').eq('exam_id', examId);
+    setAssigned(new Set((data ?? []).map((r) => r.student_id)));
+    setMsg(on ? 'Student assigned — the exam now shows on their home screen.' : 'Student removed from this exam.');
   }
 
   async function resetAttempt(a: Attempt) {
