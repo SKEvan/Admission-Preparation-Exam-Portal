@@ -1,6 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string;
+// Accept common copy-paste mistakes: ".../rest/v1/", trailing slash, dashboard links.
+function cleanUrl(raw: string | undefined): string {
+  const v = (raw ?? '').trim().replace(/^["']|["']$/g, '');
+  if (!v) return '';
+  const dash = v.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+  if (dash) return `https://${dash[1]}.supabase.co`;
+  try { const u = new URL(v.startsWith('http') ? v : `https://${v}`); return `${u.protocol}//${u.host}`; }
+  catch { return v; }
+}
+const url = cleanUrl(import.meta.env.VITE_SUPABASE_URL as string);
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 export const configured = Boolean(url && key);
 export const supabase = createClient(url || 'http://localhost', key || 'missing', {
