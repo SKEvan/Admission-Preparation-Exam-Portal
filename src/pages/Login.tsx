@@ -11,7 +11,14 @@ export default function Login() {
     e.preventDefault();
     setBusy(true); setError('');
     const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password });
-    if (error) setError('ইউজারনেম বা পাসওয়ার্ড ভুল। (Wrong username or password)');
+    if (error) {
+      const m = error.message || '';
+      setError(
+        /invalid login credentials/i.test(m) ? 'ইউজারনেম বা পাসওয়ার্ড ভুল। (Wrong username or password)'
+        : /email not confirmed/i.test(m) ? 'Account not confirmed. In Supabase → Authentication → Users, confirm this user (or recreate it with "Auto Confirm User").'
+        : /invalid api key|no api key|fetch|network/i.test(m) ? `Can't reach the database: ${m}. Check VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY in Vercel, then Redeploy.`
+        : `Login failed: ${m}`);
+    }
     setBusy(false);
   }
 
